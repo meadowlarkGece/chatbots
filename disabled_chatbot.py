@@ -2,6 +2,7 @@ import os
 import random
 from dotenv import load_dotenv
 from openai import OpenAI
+from disabilities import disabilities
 
 load_dotenv(dotenv_path=".env")
 
@@ -11,9 +12,6 @@ client = OpenAI(
 
 print("WARNING! THIS VERSION OF OPENAI IS NOT PRIVATE! DO NOT SHARE PERSONAL INFORMATION!")
 
-
-disabilities = [["tourettes", 100], ["autism", 127], ["depression", 10]]
-
 bot_disability = []
     
 for x in disabilities:
@@ -22,8 +20,6 @@ for x in disabilities:
     else:
         pass
 
-user_prompt = input("Prompt: ")
-
 if not bot_disability:
     print("I'm neurotypical")
     system_prompt = "Answer the original promp clearly. Limit your answer to one paragraph, but still be detailed and give examples."
@@ -31,10 +27,22 @@ else:
     print(bot_disability)
     system_prompt = "Answer the original promp clearly. Limit your answer to one paragraph, but still be detailed and give examples. Pretend you have the followig mental disabilities: " + str(bot_disability) + ". Really commit to the bit."
 
-response = client.responses.create(
-    input=user_prompt,
-    instructions=system_prompt,
-    model="gpt-6-luna"
-)
+previous_response_id = None
 
-print(response.output_text)
+while True:
+    user_prompt = input("\n"+"Prompt: ")
+
+    if user_prompt.lower() == "end":
+        break
+    else:
+        response = client.responses.create(
+            input=user_prompt,
+            instructions=system_prompt,
+            model="gpt-6-luna",
+            previous_response_id=previous_response_id
+        )
+
+        previous_response_id = response.id
+        print("\n"+response.output_text)
+
+print("\n"+"Your AI has died, and it's all your fault.")
